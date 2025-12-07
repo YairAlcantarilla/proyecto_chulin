@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administrador - Vinilo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .navbar {
+            background: var(--dark);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .stat-icon.purple {
+            background: linear-gradient(135deg, var(--primary), #a78bfa);
+        }
+
+        .stat-icon.blue {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, var(--success), #34d399);
+        }
+
+        .stat-icon.orange {
+            background: linear-gradient(135deg, var(--warning), #fbbf24);
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-info p {
+            color: #6b7280;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.8rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--light);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: var(--success);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--primary);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">🎵 Vinilo Admin</div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <span id="adminName">👤 Administrador</span>
+            <button class="btn btn-danger" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon purple">💰</div>
+                <div class="stat-info">
+                    <h3 id="totalRevenue">0€</h3>
+                    <p>Ingresos Totales</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue">📦</div>
+                <div class="stat-info">
+                    <h3 id="totalOrders">0</h3>
+                    <p>Pedidos Totales</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">📈</div>
+                <div class="stat-info">
+                    <h3 id="totalProducts">0</h3>
+                    <p>Productos</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">💳</div>
+                <div class="stat-info">
+                    <h3 id="avgOrder">0€</h3>
+                    <p>Promedio por Pedido</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Gestión de Productos</h2>
+            
+            <div style="background: var(--light); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                <h3 style="margin-bottom: 1rem;" id="formTitle">Agregar Nuevo Producto</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Título *</label>
+                        <input type="text" id="productTitle" placeholder="Nombre del álbum">
+                    </div>
+                    <div class="form-group">
+                        <label>Artista *</label>
+                        <input type="text" id="productArtist" placeholder="Nombre del artista">
+                    </div>
+                    <div class="form-group">
+                        <label>Género *</label>
+                        <select id="productGenre">
+                            <option value="Rock">Rock</option>
+                            <option value="Jazz">Jazz</option>
+                            <option value="Pop">Pop</option>
+                            <option value="Electrónica">Electrónica</option>
+                            <option value="Reggae">Reggae</option>
+                            <option value="Soul">Soul</option>
+                            <option value="Hip-Hop">Hip-Hop</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Precio (€) *</label>
+                        <input type="number" id="productPrice" placeholder="25.00" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Año *</label>
+                        <input type="number" id="productYear" placeholder="2024" min="1900" max="2024">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock *</label>
+                        <input type="number" id="productStock" placeholder="10" min="0">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>URL de Imagen</label>
+                        <input type="text" id="productImg" placeholder="https://...">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-success" onclick="saveProduct()" id="saveBtn">➕ Agregar Producto</button>
+                    <button class="btn btn-danger" onclick="cancelEdit()" id="cancelBtn" style="display: none;">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Producto</th>
+                            <th>Artista</th>
+                            <th>Género</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable">
+                        <tr><td colspan="7" class="loading">Cargando productos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Historial de Pedidos</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Email</th>
+                            <th>Total</th>
+                            <th>Items</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable">
+                        <tr><td colspan="7" class="loading">Cargando pedidos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirmar Eliminación</h2>
+                <button class="close-btn" onclick="closeConfirm()">&times;</button>
+            </div>
+            <p style="margin-bottom: 1.5rem;">¿Estás seguro de que quieres eliminar este producto?</p>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn btn-danger" onclick="confirmDelete()">Eliminar</button>
+                <button class="btn" style="background: #e5e7eb;" onclick="closeConfirm()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/vinilo/api';
+        let products = [];
+        let orders = [];
+        let editingId = null;
+        let deleteId = null;
+        let currentUser = null;
+
+        // INICIALIZACIÓN
+        async function init() {
+            checkAuth();
+            await loadProducts();
+            await loadOrders();
+            updateStats();
+        }
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const userData = localStorage.getItem('user');
+            
+            if (!token || !userData) {
+                alert('No estás autenticado');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentUser = JSON.parse(userData);
+            
+            if (!currentUser.is_admin) {
+                alert('No tienes permisos de administrador');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('adminName').textContent = `👤 ${currentUser.name}`;
+        }
+
+        // API CALLS
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'User-ID': currentUser.id
+                }
+            };
+
+            if (data && method !== 'GET') {
+                options.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/${endpoint}`, options);
+                return await response.json();
+            } catch (error) {
+                console.error('Error en API:', error);
+                return { success: false, message: 'Error de conexión' };
+            }
+        }
+
+        // PRODUCTOS
+        async function loadProducts() {
+            const response = await apiCall('products.php');
+            if (response.success) {
+                products = response.data;
+                renderProducts();
+            } else {
+                document.getElementById('productsTable').innerHTML = 
+                    '<tr><td colspan="7" class="empty-state">Error al cargar productos</td></tr>';
+            }
+        }
+
+        function renderProducts() {
+            const tbody = document.getElementById('productsTable');
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No hay productos</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = products.map(p => `
+                <tr>
+                    <td>#${p.id}</td>
+                    <td><strong>${p.title}</strong></td>
+                    <td>${p.artist}</td>
+                    <td>${p.genre}</td>
+                    <td><strong>${p.price}€</strong></td>
+                    <td>${p.stock}</td>
+                    <td class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="editProduct(${p.id})">✏️ Editar</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">🗑️ Eliminar</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function saveProduct() {
+            const title = document.getElementById('productTitle').value;
+            const artist = document.getElementById('productArtist').value;
+            const genre = document.getElementById('productGenre').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const year = parseInt(document.getElementById('productYear').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const img = document.getElementById('productImg').value || 'https://images.unsplash.com/photo-1619983081593-e2ba5b543168?w=400';
+
+            if (!title || !artist || !price || !year || stock < 0) {
+                alert('Por favor completa todos los campos obligatorios');
+                return;
+            }
+
+            const productData = { title, artist, genre, price, year, stock, img };
+            let response;
+
+            if (editingId) {
+                productData.id = editingId;
+                response = await apiCall('products.php', 'PUT', productData);
+            } else {
+                response = await apiCall('products.php', 'POST', productData);
+            }
+
+            if (response.success) {
+                alert(response.message);
+                clearForm();
+                await loadProducts();
+                updateStats();
+            } else {
+                alert('Error: ' + response.message);
+            }
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            editingId = id;
+
+            document.getElementById('productTitle').value = product.title;
+            document.getElementById('productArtist').value = product.artist;
+            document.getElementById('productGenre').value = product.genre;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productYear').value = product.year;
+            document.getElementById('productStock').value = product.stock;
+            document.getElementById('productImg').value = product.img;
+
+            document.getElementById('formTitle').textContent = 'Editar Producto';
+            document.getElementById('saveBtn').textContent = '💾 Actualizar Producto';
+            document.getElementById('cancelBtn').style.display = 'block';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            clearForm();
+        }
+
+        function clearForm() {
+            editingId = null;
+            document.getElementById('productTitle').value = '';
+            document.getElementById('productArtist').value = '';
+            document.getElementById('productGenre').value = 'Rock';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productYear').value = '';
+            document.getElementById('productStock').value = '';
+            document.getElementById('productImg').value = '';
+            document.getElementById('formTitle').textContent = 'Agregar Nuevo Producto';
+            document.getElementById('saveBtn').textContent = '➕ Agregar Producto';
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        function deleteProduct(id) {
+            deleteId = id;
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        async function confirmDelete() {
+            const response = await apiCall('products.php', 'DELETE', { id: deleteId });
+            
+            if (response.success) {
+                alert(response.message);
+                closeConfirm();
+                await loadProducts();
+                updateStats();
+            } else {
+                alert('Error: ' + response.message);
+            }
+        }
+
+        function closeConfirm() {
+            document.getElementById('confirmModal').classList.remove('active');
+            deleteId = null;
+        }
+
+        // PEDIDOS
+        async function loadOrders() {
+            const response = await apiCall('orders.php');
+            if (response.success) {
+                orders = response.data;
+                renderOrders();
+            } else {
+                document.getElementById('ordersTable').innerHTML = 
+                    '<tr><td colspan="7" class="empty-state">Error al cargar pedidos</td></tr>';
+            }
+        }
+
+        function renderOrders() {
+            const tbody = document.getElementById('ordersTable');
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No hay pedidos</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map(o => {
+                const itemsCount = Array.isArray(o.items) ? o.items.reduce((sum, item) => sum + parseInt(item.quantity), 0) : o.items_count;
+                const date = o.created_at ? new Date(o.created_at).toLocaleDateString() : o.date;
+                
+                return `
+                    <tr>
+                        <td>#${o.id}</td>
+                        <td>${date}</td>
+                        <td>${o.customer_name || o.customer}</td>
+                        <td>${o.customer_email || o.email || '-'}</td>
+                        <td><strong>${parseFloat(o.total).toFixed(2)}€</strong></td>
+                        <td>${itemsCount}</td>
+                        <td><span class="badge badge-success">${o.status || 'Completado'}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ESTADÍSTICAS
+        function updateStats() {
+            const totalRevenue = orders.reduce((sum, o) => sum + parseFloat(o.total), 0);
+            const totalOrders = orders.length;
+            const totalProducts = products.length;
+            const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+
+            document.getElementById('totalRevenue').textContent = totalRevenue.toFixed(2) + '€';
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('avgOrder').textContent = avgOrder.toFixed(2) + '€';
+        }
+
+        // LOGOUT
+        function logout() {
+            if (confirm('¿Estás seguro de cerrar sesión?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // INICIAR
+        init();
+    </script>
+</body>
+</html>
