@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cuenta - Vinilo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        /* Navbar */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--dark);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Header */
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .profile-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-header p {
+            opacity: 0.9;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: -3rem auto 3rem;
+            padding: 0 2rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: var(--light);
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Form */
+        .form-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .form-section h3 {
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .form-group input {
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .form-group input:disabled {
+            background: #f3f4f6;
+            cursor: not-allowed;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        /* Orders */
+        .order-card {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .order-id {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .order-status {
+            padding: 0.5rem 1rem;
+            background: var(--success);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .order-items {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            color: #6b7280;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .card-info {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .card-number {
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .btn-sm {
+            padding: 0.3rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+
+            .profile-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='index.html'">🎵 Vinilo</div>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn btn-secondary" onclick="window.location.href='index.html'">Volver a la Tienda</button>
+                <button class="btn btn-danger" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="profile-header">
+        <div class="profile-avatar">👤</div>
+        <h1 id="userName">Mi Cuenta</h1>
+        <p id="userEmail">email@ejemplo.com</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('personal')">📝 Datos Personales</button>
+            <button class="tab-btn" onclick="switchTab('payment')">💳 Métodos de Pago</button>
+            <button class="tab-btn" onclick="switchTab('orders')">📦 Mis Pedidos</button>
+        </div>
+
+        <!-- Tab: Datos Personales -->
+        <div class="tab-content active" id="personalTab">
+            <div class="card">
+                <h2>📝 Información Personal</h2>
+                
+                <div class="form-section">
+                    <h3>Datos de la Cuenta</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nombre Completo</label>
+                            <input type="text" id="profileName" placeholder="Tu nombre">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="profileEmail" placeholder="tu@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Teléfono</label>
+                            <input type="tel" id="profilePhone" placeholder="+52 123 456 7890">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Dirección de Envío</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Dirección</label>
+                            <input type="text" id="profileAddress" placeholder="Calle y número">
+                        </div>
+                        <div class="form-group">
+                            <label>Ciudad</label>
+                            <input type="text" id="profileCity" placeholder="Ciudad">
+                        </div>
+                        <div class="form-group">
+                            <label>Código Postal</label>
+                            <input type="text" id="profileZip" placeholder="12345">
+                        </div>
+                        <div class="form-group">
+                            <label>País</label>
+                            <input type="text" id="profileCountry" placeholder="México">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Cambiar Contraseña</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Contraseña Actual</label>
+                            <input type="password" id="currentPassword" placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label>Nueva Contraseña</label>
+                            <input type="password" id="newPassword" placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirmar Contraseña</label>
+                            <input type="password" id="confirmPassword" placeholder="••••••••">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="savePersonalData()">💾 Guardar Cambios</button>
+                    <button class="btn" style="background: #e5e7eb;" onclick="loadUserData()">↺ Restablecer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Métodos de Pago -->
+        <div class="tab-content" id="paymentTab">
+            <div class="card">
+                <h2>💳 Métodos de Pago</h2>
+                
+                <div id="paymentMethods">
+                    <div class="empty-state">
+                        <p>No tienes métodos de pago guardados</p>
+                    </div>
+                </div>
+
+                <div class="form-section" style="margin-top: 2rem;">
+                    <h3>➕ Agregar Nueva Tarjeta</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Número de Tarjeta</label>
+                            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre en la Tarjeta</label>
+                            <input type="text" id="cardName" placeholder="NOMBRE APELLIDO">
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Expiración</label>
+                            <input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="text" id="cardCVV" placeholder="123" maxlength="4">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="addPaymentMethod()">➕ Agregar Tarjeta</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Mis Pedidos -->
+        <div class="tab-content" id="ordersTab">
+            <div class="card">
+                <h2>📦 Historial de Pedidos</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="totalOrders">0</h3>
+                        <p>Pedidos Realizados</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalSpent">0$</h3>
+                        <p>Total Gastado</p>
+                    </div>
+                </div>
+
+                <div id="ordersList">
+                    <div class="empty-state">
+                        <p>Aún no has realizado ningún pedido</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/vinilo/api';
+        let currentUser = null;
+        let currentTab = 'personal';
+
+        // Inicializar
+        function init() {
+            checkAuth();
+            loadUserData();
+            loadPaymentMethods();
+            loadOrders();
+        }
+
+        // Verificar autenticación
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const userData = localStorage.getItem('user');
+            
+            if (!token || !userData) {
+                alert('Debes iniciar sesión');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentUser = JSON.parse(userData);
+            
+            if (currentUser.is_admin) {
+                alert('Los administradores deben usar el panel admin');
+                window.location.href = 'admin.html';
+                return;
+            }
+
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userEmail').textContent = currentUser.email;
+        }
+
+        // Cambiar de tab
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Actualizar botones
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Actualizar contenido
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
+        // Cargar datos del usuario
+        function loadUserData() {
+            const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+            
+            document.getElementById('profileName').value = userData.name || currentUser.name || '';
+            document.getElementById('profileEmail').value = userData.email || currentUser.email || '';
+            document.getElementById('profilePhone').value = userData.phone || '';
+            document.getElementById('profileAddress').value = userData.address || '';
+            document.getElementById('profileCity').value = userData.city || '';
+            document.getElementById('profileZip').value = userData.zip || '';
+            document.getElementById('profileCountry').value = userData.country || '';
+        }
+
+        // Guardar datos personales
+        function savePersonalData() {
+            const userData = {
+                name: document.getElementById('profileName').value,
+                email: document.getElementById('profileEmail').value,
+                phone: document.getElementById('profilePhone').value,
+                address: document.getElementById('profileAddress').value,
+                city: document.getElementById('profileCity').value,
+                zip: document.getElementById('profileZip').value,
+                country: document.getElementById('profileCountry').value
+            };
+
+            // Validar campos obligatorios
+            if (!userData.name || !userData.email) {
+                alert('El nombre y el email son obligatorios');
+                return;
+            }
+
+            // Cambiar contraseña si se proporcionó
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (newPassword) {
+                if (newPassword !== confirmPassword) {
+                    alert('Las contraseñas no coinciden');
+                    return;
+                }
+                if (newPassword.length < 6) {
+                    alert('La contraseña debe tener al menos 6 caracteres');
+                    return;
+                }
+            }
+
+            // Guardar en localStorage
+            localStorage.setItem('userData', JSON.stringify(userData));
+            
+            // Preparar datos para la API
+            const updateData = {
+                user_id: currentUser.id,
+                name: userData.name,
+                email: userData.email,
+                phone: userData.phone,
+                address: userData.address,
+                city: userData.city,
+                zip: userData.zip,
+                country: userData.country
+            };
+            
+            // Si hay contraseña nueva, agregarla
+            if (newPassword) {
+                updateData.password = newPassword;
+            }
+            
+            // Llamar a la API
+            fetch(`${API_URL}/users.php?action=update`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'User-ID': currentUser.id
+                },
+                body: JSON.stringify(updateData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Actualizar usuario actual
+                    currentUser.name = userData.name;
+                    currentUser.email = userData.email;
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    
+                    document.getElementById('userName').textContent = userData.name;
+                    document.getElementById('userEmail').textContent = userData.email;
+                    
+                    // Limpiar campos de contraseña
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                    
+                    alert('✅ Datos guardados exitosamente en el servidor');
+                } else {
+                    alert('⚠️ Error al guardar en el servidor: ' + (data.message || 'Error desconocido') + '\nLos datos se guardaron localmente.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('⚠️ No se pudo conectar con el servidor\nLos datos se guardaron localmente.');
+            });
+        }
+
+        // Cargar métodos de pago
+        function loadPaymentMethods() {
+            const methods = JSON.parse(localStorage.getItem('paymentMethods') || '[]');
+            const container = document.getElementById('paymentMethods');
+            
+            if (methods.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No tienes métodos de pago guardados</p></div>';
+                return;
+            }
+
+            container.innerHTML = methods.map((method, index) => `
+                <div class="card-info">
+                    <div class="card-number">💳 •••• •••• •••• ${method.last4}</div>
+                    <div class="card-details">
+                        <span>${method.name}</span>
+                        <span>Expira: ${method.expiry}</span>
+                        <button class="btn btn-danger btn-sm" onclick="removePaymentMethod(${index})">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Agregar método de pago
+        function addPaymentMethod() {
+            const cardNumber = document.getElementById('cardNumber').value;
+            const cardName = document.getElementById('cardName').value;
+            const cardExpiry = document.getElementById('cardExpiry').value;
+            const cardCVV = document.getElementById('cardCVV').value;
+
+            if (!cardNumber || !cardName || !cardExpiry || !cardCVV) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            if (cardNumber.replace(/\s/g, '').length < 15) {
+                alert('Número de tarjeta inválido');
+                return;
+            }
+
+            const methods = JSON.parse(localStorage.getItem('paymentMethods') || '[]');
+            methods.push({
+                last4: cardNumber.slice(-4),
+                name: cardName,
+                expiry: cardExpiry
+            });
+
+            localStorage.setItem('paymentMethods', JSON.stringify(methods));
+            
+            // Limpiar formulario
+            document.getElementById('cardNumber').value = '';
+            document.getElementById('cardName').value = '';
+            document.getElementById('cardExpiry').value = '';
+            document.getElementById('cardCVV').value = '';
+            
+            loadPaymentMethods();
+            alert('✅ Tarjeta agregada exitosamente');
+        }
+
+        // Eliminar método de pago
+        function removePaymentMethod(index) {
+            if (!confirm('¿Estás seguro de eliminar esta tarjeta?')) return;
+            
+            const methods = JSON.parse(localStorage.getItem('paymentMethods') || '[]');
+            methods.splice(index, 1);
+            localStorage.setItem('paymentMethods', JSON.stringify(methods));
+            loadPaymentMethods();
+        }
+
+        // Cargar pedidos
+        async function loadOrders() {
+            try {
+                const response = await fetch(`${API_URL}/orders.php`, {
+                    headers: {
+                        'User-ID': currentUser.id
+                    }
+                });
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    const orders = data.data.filter(o => o.user_id == currentUser.id);
+                    displayOrders(orders);
+                }
+            } catch (error) {
+                console.error('Error al cargar pedidos:', error);
+            }
+        }
+
+        // Mostrar pedidos
+        function displayOrders(orders) {
+            const totalOrders = orders.length;
+            const totalSpent = orders.reduce((sum, o) => sum + parseFloat(o.total), 0);
+            
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalSpent').textContent = totalSpent.toFixed(2) + '$';
+            
+            const container = document.getElementById('ordersList');
+            container.innerHTML = orders.map(order => {
+                const items = order.items || [];
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-id">Pedido #${order.id}</span>
+                            <span class="order-status">${order.status || 'Completado'}</span>
+                        </div>
+                        <p><strong>Fecha:</strong> ${new Date(order.created_at).toLocaleDateString()}</p>
+                        <p><strong>Total:</strong> ${parseFloat(order.total).toFixed(2)}$</p>
+                        <div class="order-items">
+                            ${items.map(item => `
+                                <div class="order-item">
+                                    <span>${item.product_title} - ${item.product_artist}</span>
+                                    <span>${item.quantity}x ${item.product_price}$</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Cerrar sesión
+        function logout() {
+            if (confirm('¿Estás seguro de cerrar sesión?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('cart');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Inicializar
+        init();
+    </script>
+</body>
+</html>

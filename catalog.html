@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Vinilo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --secondary: #ec4899;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #6d28d9;
+            transform: translateY(-2px);
+        }
+
+        .cart-btn {
+            position: relative;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Header */
+        .catalog-header {
+            background: linear-gradient(135deg, var(--primary), #ec4899);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .catalog-header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .catalog-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Search & Filters */
+        .search-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid var(--primary);
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Stats */
+        .catalog-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 1rem;
+        }
+
+        .results-count {
+            font-size: 1.1rem;
+            color: #6b7280;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-genre {
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+
+        .product-artist {
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-year {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stock-badge {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .stock-badge.low {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            padding: 0.6rem 1.5rem;
+            background: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            background: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .add-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading */
+        .loading-more {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(124, 58, 237, 0.3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .end-message {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6b7280;
+        }
+
+        .empty-state h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Back to top */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            z-index: 99;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+        }
+
+        .back-to-top.visible {
+            display: flex;
+        }
+
+        @media (max-width: 768px) {
+            .catalog-header h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='index.html'">🎵 Vinilo</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="catalog.html">Catálogo</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="btn btn-primary cart-btn" onclick="window.location.href='index.html#cart'" id="cartBtn">
+                    🛒 Carrito
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </button>
+                <button class="btn btn-primary" onclick="window.location.href='index.html#auth'" id="authBtn">Iniciar Sesión</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="catalog-header">
+        <h1>Catálogo Completo</h1>
+        <p>Explora nuestra colección de vinilos</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Search & Filters -->
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Buscar por título o artista..." id="searchInput">
+                <button class="btn btn-primary" onclick="applyFilters()">Buscar</button>
+            </div>
+            <div class="filter-buttons" id="filterButtons"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="catalog-stats">
+            <div class="results-count" id="resultsCount">Cargando productos...</div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-grid" id="productsGrid"></div>
+
+        <!-- Loading More -->
+        <div class="loading-more" id="loadingMore" style="display: none;">
+            <div class="spinner"></div>
+            <p>Cargando más productos...</p>
+        </div>
+
+        <!-- End Message -->
+        <div class="end-message" id="endMessage" style="display: none;">
+            ¡Has visto todos los productos! 🎉
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <div class="back-to-top" id="backToTop" onclick="scrollToTop()">
+        ↑
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/vinilo/api';
+        
+        let allProducts = [];
+        let filteredProducts = [];
+        let displayedProducts = [];
+        let currentIndex = 0;
+        const PRODUCTS_PER_LOAD = 12;
+        let isLoading = false;
+        let hasMore = true;
+        let currentFilter = 'all';
+        let genres = ['all'];
+
+        // Inicializar
+        async function init() {
+            await loadAllProducts();
+            setupScrollListener();
+            setupBackToTop();
+            checkUserSession();
+        }
+
+        // Verificar sesión
+        function checkUserSession() {
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                document.getElementById('authBtn').textContent = `👤 ${user.name}`;
+            }
+        }
+
+        // Cargar todos los productos
+        async function loadAllProducts() {
+            try {
+                const response = await fetch(`${API_URL}/products.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    allProducts = data.data;
+                    filteredProducts = [...allProducts];
+                    
+                    // Extraer géneros únicos
+                    const uniqueGenres = [...new Set(allProducts.map(p => p.genre))];
+                    genres = ['all', ...uniqueGenres.sort()];
+                    
+                    renderFilterButtons();
+                    updateResultsCount();
+                    loadMoreProducts();
+                } else {
+                    document.getElementById('productsGrid').innerHTML = 
+                        '<div class="empty-state"><h2>Error al cargar productos</h2></div>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('productsGrid').innerHTML = 
+                    '<div class="empty-state"><h2>Error de conexión</h2></div>';
+            }
+        }
+
+        // Renderizar botones de filtro
+        function renderFilterButtons() {
+            const container = document.getElementById('filterButtons');
+            container.innerHTML = genres.map(genre => 
+                `<button class="filter-btn ${genre === currentFilter ? 'active' : ''}" onclick="setFilter('${genre}')">
+                    ${genre === 'all' ? 'Todos' : genre}
+                </button>`
+            ).join('');
+        }
+
+        // Aplicar filtro de género
+        function setFilter(genre) {
+            currentFilter = genre;
+            applyFilters();
+        }
+
+        // Aplicar filtros y búsqueda
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            filteredProducts = allProducts.filter(p => {
+                const matchesSearch = p.title.toLowerCase().includes(searchTerm) ||
+                                     p.artist.toLowerCase().includes(searchTerm);
+                const matchesGenre = currentFilter === 'all' || p.genre === currentFilter;
+                return matchesSearch && matchesGenre;
+            });
+
+            // Reset
+            currentIndex = 0;
+            displayedProducts = [];
+            hasMore = true;
+            document.getElementById('productsGrid').innerHTML = '';
+            document.getElementById('endMessage').style.display = 'none';
+            
+            renderFilterButtons();
+            updateResultsCount();
+            loadMoreProducts();
+        }
+
+        // Actualizar contador
+        function updateResultsCount() {
+            const count = filteredProducts.length;
+            document.getElementById('resultsCount').textContent = 
+                `${count} ${count === 1 ? 'producto encontrado' : 'productos encontrados'}`;
+        }
+
+        // Cargar más productos
+        function loadMoreProducts() {
+            if (isLoading || !hasMore) return;
+            
+            isLoading = true;
+            document.getElementById('loadingMore').style.display = 'block';
+
+            // Simular un pequeño delay para efecto visual
+            setTimeout(() => {
+                const nextProducts = filteredProducts.slice(currentIndex, currentIndex + PRODUCTS_PER_LOAD);
+                
+                if (nextProducts.length === 0) {
+                    hasMore = false;
+                    document.getElementById('loadingMore').style.display = 'none';
+                    if (displayedProducts.length > 0) {
+                        document.getElementById('endMessage').style.display = 'block';
+                    }
+                    isLoading = false;
+                    return;
+                }
+
+                displayedProducts.push(...nextProducts);
+                renderProducts(nextProducts);
+                
+                currentIndex += PRODUCTS_PER_LOAD;
+                hasMore = currentIndex < filteredProducts.length;
+                
+                document.getElementById('loadingMore').style.display = 'none';
+                
+                if (!hasMore && displayedProducts.length > 0) {
+                    document.getElementById('endMessage').style.display = 'block';
+                }
+                
+                isLoading = false;
+            }, 500);
+        }
+
+        // Renderizar productos
+        function renderProducts(products) {
+            const grid = document.getElementById('productsGrid');
+            
+            if (currentIndex === 0 && products.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><h2>No se encontraron productos</h2><p>Intenta con otros filtros o búsqueda</p></div>';
+                return;
+            }
+
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${p.img}" alt="${p.title}" class="product-img">
+                    <div class="product-info">
+                        <div class="product-genre">${p.genre}</div>
+                        <h3 class="product-title">${p.title}</h3>
+                        <p class="product-artist">${p.artist}</p>
+                        <p class="product-year">Año: ${p.year}</p>
+                        <div class="product-footer">
+                            <div>
+                                <div class="product-price">${p.price}$</div>
+                                <div class="stock-badge ${p.stock < 5 ? 'low' : ''}">
+                                    ${p.stock > 0 ? `Stock: ${p.stock}` : 'Agotado'}
+                                </div>
+                            </div>
+                            <button class="add-btn" onclick="addToCart(${p.id})" ${p.stock === 0 ? 'disabled' : ''}>
+                                ${p.stock === 0 ? 'Agotado' : 'Añadir'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Scroll listener para carga infinita
+        function setupScrollListener() {
+            let ticking = false;
+            
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        const scrollPosition = window.innerHeight + window.scrollY;
+                        const threshold = document.documentElement.scrollHeight - 500;
+                        
+                        if (scrollPosition >= threshold && hasMore && !isLoading) {
+                            loadMoreProducts();
+                        }
+                        
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            });
+        }
+
+        // Back to top button
+        function setupBackToTop() {
+            const backToTop = document.getElementById('backToTop');
+            
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTop.classList.add('visible');
+                } else {
+                    backToTop.classList.remove('visible');
+                }
+            });
+        }
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Agregar al carrito (simplificado - redirige a index)
+        function addToCart(productId) {
+            const userData = localStorage.getItem('user');
+            if (!userData) {
+                alert('Por favor inicia sesión para agregar productos al carrito');
+                window.location.href = 'index.html#auth';
+                return;
+            }
+            
+            // Guardar producto en localStorage temporalmente
+            let tempCart = JSON.parse(localStorage.getItem('tempCart') || '[]');
+            const product = allProducts.find(p => p.id === productId);
+            
+            const existing = tempCart.find(item => item.id === productId);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                tempCart.push({...product, quantity: 1});
+            }
+            
+            localStorage.setItem('tempCart', JSON.stringify(tempCart));
+            alert(`${product.title} añadido al carrito`);
+            
+            // Actualizar badge
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            const tempCart = JSON.parse(localStorage.getItem('tempCart') || '[]');
+            const count = tempCart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartBadge').textContent = count;
+        }
+
+        // Inicializar al cargar
+        init();
+        updateCartBadge();
+    </script>
+</body>
+</html>

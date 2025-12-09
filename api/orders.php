@@ -18,11 +18,41 @@ try {
     
     $method = $_SERVER['REQUEST_METHOD'];
     
+    // Obtener user_id del header
+    $userId = isset($_SERVER['HTTP_USER_ID']) ? intval($_SERVER['HTTP_USER_ID']) : null;
+    
     if ($method === 'GET') {
         // OBTENER PEDIDOS
-        $query = "SELECT * FROM orders ORDER BY created_at DESC";
-        $stmt = $conn->prepare($query);
-        $stmt->execute();
+        
+        // Verificar si el usuario es admin
+        $isAdmin = false;
+        if ($userId) {
+            $adminQuery = "SELECT is_admin FROM users WHERE id = :user_id";
+            $adminStmt = $conn->prepare($adminQuery);
+            $adminStmt->execute([':user_id' => $userId]);
+            $userRow = $adminStmt->fetch(PDO::FETCH_ASSOC);
+            $isAdmin = $userRow && $userRow['is_admin'] == 1;
+        }
+        
+        if ($isAdmin) {
+            // Admin ve TODOS los pedidos
+            $query = "SELECT * FROM orders ORDER BY created_at DESC";
+            $stmt = $conn->prepare($query);
+            $stmt->execute();
+        } elseif ($userId) {
+            // Usuario normal solo ve sus pedidos
+            $query = "SELECT * FROM orders WHERE user_id = :user_id ORDER BY created_at DESC";
+            $stmt = $conn->prepare($query);
+            $stmt->execute([':user_id' => $userId]);
+        } else {
+            // Sin autenticación
+            echo json_encode([
+                'success' => false,
+                'message' => 'No autorizado'
+            ]);
+            exit;
+        }
+        
         $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
         // Obtener items de cada pedido
@@ -42,6 +72,14 @@ try {
         // CREAR PEDIDO
         $data = json_decode(file_get_contents('php://input'), true);
         
+        if (!$userId) {
+            echo json_encode([
+                'success' => false,
+                'message' => 'Debes iniciar sesión para realizar un pedido'
+            ]);
+            exit;
+        }
+        
         // Iniciar transacción
         $conn->beginTransaction();
         
@@ -51,15 +89,16 @@ try {
             $total += floatval($item['price']) * intval($item['quantity']);
         }
         
-        // Insertar orden
+        // Insertar orden CON user_id
         $orderQuery = "INSERT INTO orders (
-                        customer_name, customer_email, customer_phone,
+                        user_id, customer_name, customer_email, customer_phone,
                         shipping_address, shipping_city, shipping_zip, shipping_country,
                         payment_method, total, status
-                      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed')";
+                      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed')";
         
         $orderStmt = $conn->prepare($orderQuery);
         $orderStmt->execute([
+            $userId,
             $data['customer_name'],
             $data['customer_email'],
             $data['customer_phone'] ?? '',
@@ -116,7 +155,7 @@ try {
     }
     
 } catch(Exception $e) {
-    if ($conn->inTransaction()) {
+    if (isset($conn) && $conn->inTransaction()) {
         $conn->rollBack();
     }
     

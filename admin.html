@@ -296,7 +296,7 @@
             <div class="stat-card">
                 <div class="stat-icon purple">💰</div>
                 <div class="stat-info">
-                    <h3 id="totalRevenue">0€</h3>
+                    <h3 id="totalRevenue">0$</h3>
                     <p>Ingresos Totales</p>
                 </div>
             </div>
@@ -317,7 +317,7 @@
             <div class="stat-card">
                 <div class="stat-icon orange">💳</div>
                 <div class="stat-info">
-                    <h3 id="avgOrder">0€</h3>
+                    <h3 id="avgOrder">0$</h3>
                     <p>Promedio por Pedido</p>
                 </div>
             </div>
@@ -339,7 +339,7 @@
                     </div>
                     <div class="form-group">
                         <label>Género *</label>
-                        <select id="productGenre">
+                        <select id="productGenre" onchange="toggleCustomGenre()">
                             <option value="Rock">Rock</option>
                             <option value="Jazz">Jazz</option>
                             <option value="Pop">Pop</option>
@@ -347,10 +347,12 @@
                             <option value="Reggae">Reggae</option>
                             <option value="Soul">Soul</option>
                             <option value="Hip-Hop">Hip-Hop</option>
+                            <option value="custom">➕ Agregar nuevo género...</option>
                         </select>
+                        <input type="text" id="customGenre" placeholder="Escribe el nuevo género" style="display: none; margin-top: 0.5rem; padding: 0.8rem; border: 2px solid #e5e7eb; border-radius: 8px;">
                     </div>
                     <div class="form-group">
-                        <label>Precio (€) *</label>
+                        <label>Precio ($) *</label>
                         <input type="number" id="productPrice" placeholder="25.00" step="0.01">
                     </div>
                     <div class="form-group">
@@ -402,8 +404,8 @@
                             <th>Fecha</th>
                             <th>Cliente</th>
                             <th>Email</th>
+                            <th>Productos</th>
                             <th>Total</th>
-                            <th>Items</th>
                             <th>Estado</th>
                         </tr>
                     </thead>
@@ -436,13 +438,46 @@
         let editingId = null;
         let deleteId = null;
         let currentUser = null;
+        let customGenres = JSON.parse(localStorage.getItem('customGenres') || '[]');
 
         // INICIALIZACIÓN
         async function init() {
             checkAuth();
+            loadCustomGenres();
             await loadProducts();
             await loadOrders();
             updateStats();
+        }
+
+        function loadCustomGenres() {
+            const select = document.getElementById('productGenre');
+            const customOption = select.querySelector('option[value="custom"]');
+            
+            // Eliminar géneros personalizados anteriores
+            const existingCustom = select.querySelectorAll('.custom-genre');
+            existingCustom.forEach(opt => opt.remove());
+            
+            // Agregar géneros personalizados
+            customGenres.forEach(genre => {
+                const option = document.createElement('option');
+                option.value = genre;
+                option.textContent = genre;
+                option.className = 'custom-genre';
+                select.insertBefore(option, customOption);
+            });
+        }
+
+        function toggleCustomGenre() {
+            const select = document.getElementById('productGenre');
+            const customInput = document.getElementById('customGenre');
+            
+            if (select.value === 'custom') {
+                customInput.style.display = 'block';
+                customInput.focus();
+            } else {
+                customInput.style.display = 'none';
+                customInput.value = '';
+            }
         }
 
         function checkAuth() {
@@ -490,10 +525,13 @@
         }
 
         // PRODUCTOS
+        // Reemplaza la función loadProducts con esta:
         async function loadProducts() {
             const response = await apiCall('products.php');
             if (response.success) {
                 products = response.data;
+                // Ordenar por ID descendente (más reciente primero)
+                products.sort((a, b) => b.id - a.id);
                 renderProducts();
             } else {
                 document.getElementById('productsTable').innerHTML = 
@@ -514,7 +552,7 @@
                     <td><strong>${p.title}</strong></td>
                     <td>${p.artist}</td>
                     <td>${p.genre}</td>
-                    <td><strong>${p.price}€</strong></td>
+                    <td><strong>${p.price}$</strong></td>
                     <td>${p.stock}</td>
                     <td class="actions">
                         <button class="btn btn-primary btn-sm" onclick="editProduct(${p.id})">✏️ Editar</button>
@@ -527,13 +565,31 @@
         async function saveProduct() {
             const title = document.getElementById('productTitle').value;
             const artist = document.getElementById('productArtist').value;
-            const genre = document.getElementById('productGenre').value;
+            let genre = document.getElementById('productGenre').value;
+            const customGenreInput = document.getElementById('customGenre');
             const price = parseFloat(document.getElementById('productPrice').value);
             const year = parseInt(document.getElementById('productYear').value);
             const stock = parseInt(document.getElementById('productStock').value);
             const img = document.getElementById('productImg').value || 'https://images.unsplash.com/photo-1619983081593-e2ba5b543168?w=400';
 
-            if (!title || !artist || !price || !year || stock < 0) {
+            // Si seleccionó género personalizado
+            if (genre === 'custom') {
+                const customGenre = customGenreInput.value.trim();
+                if (!customGenre) {
+                    alert('Por favor ingresa el nombre del nuevo género');
+                    return;
+                }
+                genre = customGenre;
+                
+                // Guardar el nuevo género
+                if (!customGenres.includes(genre)) {
+                    customGenres.push(genre);
+                    localStorage.setItem('customGenres', JSON.stringify(customGenres));
+                    loadCustomGenres();
+                }
+            }
+
+            if (!title || !artist || !genre || !price || !year || stock < 0) {
                 alert('Por favor completa todos los campos obligatorios');
                 return;
             }
@@ -638,8 +694,17 @@
             }
 
             tbody.innerHTML = orders.map(o => {
-                const itemsCount = Array.isArray(o.items) ? o.items.reduce((sum, item) => sum + parseInt(item.quantity), 0) : o.items_count;
                 const date = o.created_at ? new Date(o.created_at).toLocaleDateString() : o.date;
+                
+                // Generar lista de productos comprados
+                let itemsList = '';
+                if (Array.isArray(o.items) && o.items.length > 0) {
+                    itemsList = o.items.map(item => 
+                        `<div style="margin: 2px 0;">${item.product_title} - ${item.product_artist} (${item.quantity}x${item.product_price}$)</div>`
+                    ).join('');
+                } else {
+                    itemsList = '<div>Sin detalles</div>';
+                }
                 
                 return `
                     <tr>
@@ -647,8 +712,8 @@
                         <td>${date}</td>
                         <td>${o.customer_name || o.customer}</td>
                         <td>${o.customer_email || o.email || '-'}</td>
-                        <td><strong>${parseFloat(o.total).toFixed(2)}€</strong></td>
-                        <td>${itemsCount}</td>
+                        <td style="font-size: 0.85rem;">${itemsList}</td>
+                        <td><strong>${parseFloat(o.total).toFixed(2)}$</strong></td>
                         <td><span class="badge badge-success">${o.status || 'Completado'}</span></td>
                     </tr>
                 `;
@@ -662,10 +727,10 @@
             const totalProducts = products.length;
             const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
-            document.getElementById('totalRevenue').textContent = totalRevenue.toFixed(2) + '€';
+            document.getElementById('totalRevenue').textContent = totalRevenue.toFixed(2) + '$';
             document.getElementById('totalOrders').textContent = totalOrders;
             document.getElementById('totalProducts').textContent = totalProducts;
-            document.getElementById('avgOrder').textContent = avgOrder.toFixed(2) + '€';
+            document.getElementById('avgOrder').textContent = avgOrder.toFixed(2) + '$';
         }
 
         // LOGOUT
