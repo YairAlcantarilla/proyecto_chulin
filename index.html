@@ -636,6 +636,23 @@
             margin-top: 3rem;
         }
 
+        input[type="radio"], input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        label:has(input[type="radio"]:checked) {
+            background: var(--primary) !important;
+            color: white !important;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
         @media (max-width: 768px) {
             .hero h1 {
                 font-size: 2rem;
@@ -651,6 +668,123 @@
 
             .form-row {
                 grid-template-columns: 1fr;
+            }
+        }
+
+        /* ========================================
+        CORRECCIONES - Reemplaza las reglas problemáticas
+        ======================================== */
+
+        /* ❌ ELIMINA ESTA REGLA (la que dice "* { transition: all 0.3s ... }")
+        ✅ Y REEMPLÁZALA CON ESTA: */
+
+        /* Animaciones suaves SELECTIVAS (no aplicar a todo) */
+        .btn, 
+        .product-card, 
+        .nav-links a, 
+        .filter-btn,
+        .search-input,
+        .cart-item,
+        .modal-content {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ✅ NAVBAR SIN efecto glassmorphism si causa problemas */
+        .navbar {
+            background: var(--white); /* Color sólido */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        /* ✅ Logo animado CORREGIDO */
+        .logo {
+            animation: pulse 2s ease-in-out infinite;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: var(--primary); /* Fallback para navegadores sin soporte */
+        }
+
+        /* ✅ Hover effects en nav links CORREGIDOS */
+        .nav-links a {
+            position: relative;
+            overflow: hidden;
+            padding-bottom: 0.3rem; /* Espacio para la línea */
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0; /* ✅ Empieza en 0, no -100% */
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease; /* ✅ Anima el width, no left */
+        }
+
+        .nav-links a:hover::before {
+            width: 100%; /* ✅ Se expande a 100% */
+        }
+
+        /* ✅ Botones CORREGIDOS - sin el ::before problemático */
+        .btn {
+            position: relative;
+            overflow: visible; /* ✅ Cambiado de hidden a visible */
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.2);
+            z-index: 1;
+        }
+
+        /* ✅ ELIMINAR el .btn::before que causa la mancha rosa */
+        /* Si ya lo agregaste, asegúrate de comentarlo o eliminarlo */
+
+        /* ✅ Efecto de hover más simple para botones */
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ✅ Botón de carrito SIN efectos raros */
+        .cart-btn {
+            position: relative;
+            background: var(--primary);
+            color: white;
+        }
+
+        .cart-btn:hover {
+            background: #6d28d9;
+        }
+
+        /* ✅ Badge del carrito CORREGIDO */
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            /* Animación solo cuando se actualiza */
+        }
+
+        /* ✅ Animación de bounce para el badge (aplicar con JS) */
+        @keyframes bounce {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
             }
         }
     </style>
@@ -782,12 +916,40 @@
                 </div>
                 <input type="text" placeholder="País *" id="shipCountry">
                 
-                <h3>💳 Datos de Pago</h3>
-                <input type="text" placeholder="Número de tarjeta *" id="cardNumber" maxlength="19">
-                <input type="text" placeholder="Nombre en la tarjeta *" id="cardName">
-                <div class="form-row">
-                    <input type="text" placeholder="MM/AA *" id="cardExpiry" maxlength="5">
-                    <input type="text" placeholder="CVV *" id="cardCVV" maxlength="4">
+                <h3>💳 Método de Pago</h3>
+                
+                <!-- Opciones de pago -->
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; background: #f3f4f6; border-radius: 10px; margin-bottom: 0.5rem;">
+                        <input type="radio" name="paymentOption" value="saved" id="useSavedCard" onchange="togglePaymentOption()">
+                        <span style="font-weight: 600;">Usar tarjeta guardada</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; background: #f3f4f6; border-radius: 10px;">
+                        <input type="radio" name="paymentOption" value="new" id="useNewCard" checked onchange="togglePaymentOption()">
+                        <span style="font-weight: 600;">Usar nueva tarjeta</span>
+                    </label>
+                </div>
+                
+                <!-- Selector de tarjetas guardadas -->
+                <div id="savedCardsSection" style="display: none; margin-bottom: 1.5rem;">
+                    <select id="savedCardSelect" style="width: 100%; padding: 1rem; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 1rem;">
+                        <option value="">Cargando tarjetas...</option>
+                    </select>
+                </div>
+                
+                <!-- Formulario para nueva tarjeta -->
+                <div id="newCardSection">
+                    <input type="text" placeholder="Número de tarjeta *" id="cardNumber" maxlength="19">
+                    <input type="text" placeholder="Nombre en la tarjeta *" id="cardName">
+                    <div class="form-row">
+                        <input type="text" placeholder="MM/AA *" id="cardExpiry" maxlength="5">
+                        <input type="text" placeholder="CVV *" id="cardCVV" maxlength="4">
+                    </div>
+                    
+                    <label style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; cursor: pointer;">
+                        <input type="checkbox" id="saveCardCheckbox">
+                        <span>💾 Guardar esta tarjeta para futuras compras</span>
+                    </label>
                 </div>
                 
                 <button class="btn btn-primary" style="width: 100%; margin-top: 1.5rem; padding: 1.2rem; font-size: 1.1rem;" onclick="processCheckout()">✅ Confirmar Compra</button>
@@ -879,8 +1041,9 @@
         </div>
     </div>
 
-    <script>
+<script>
         const API_URL = 'http://localhost/vinilo/api';
+        let savedPaymentMethods = [];
         let products = [];
         let cart = [];
         let currentUser = null;
@@ -894,20 +1057,28 @@
             renderFilterButtons();
         }
 
+        // ✅ INIT corregido
         async function init() {
             renderFilterButtons();
             await loadProducts();
-            loadCart();
-            updateCartBadge();
-            checkSession();
+            checkSession(); // ✅ Esto ahora carga el carrito automáticamente
         }
 
+        // ✅ CHECK SESSION corregido
         function checkSession() {
             const token = localStorage.getItem('token');
             const userData = localStorage.getItem('user');
+            
             if (token && userData) {
                 currentUser = JSON.parse(userData);
+                console.log('👤 Usuario logueado:', currentUser);
                 updateAuthButton();
+                loadCart(); // ✅ Cargar carrito después de verificar sesión
+                updateCartBadge();
+            } else {
+                currentUser = null;
+                cart = [];
+                updateCartBadge();
             }
         }
 
@@ -995,144 +1166,308 @@
             renderProducts(filtered);
         }
 
-        function renderProducts(productsToShow = products) {
-            const grid = document.getElementById('productsGrid');
-            if (productsToShow.length === 0) {
-                grid.innerHTML = '<div class="empty-state"><h2>No se encontraron productos</h2></div>';
-                return;
-            }
-            grid.innerHTML = productsToShow.map(p => `
-                <div class="product-card">
-                    <img src="${p.img}" alt="${p.title}" class="product-img">
-                    <div class="product-info">
-                        <div class="product-genre">${p.genre}</div>
-                        <h3 class="product-title">${p.title}</h3>
-                        <p class="product-artist">${p.artist} • ${p.year}</p>
-                        <div class="product-footer">
-                            <span class="product-price">${p.price}$</span>
-                            <button class="add-btn" onclick="addToCart(${p.id})" ${p.stock == 0 ? 'disabled' : ''}>${p.stock == 0 ? 'Agotado' : 'Añadir'}</button>
-                        </div>
+    function renderProducts(productsToShow = products) {
+        const grid = document.getElementById('productsGrid');
+        
+        if (productsToShow.length === 0) {
+            grid.innerHTML = '<div class="empty-state"><h2>🔍 No se encontraron productos</h2><p>Intenta con otros términos de búsqueda</p></div>';
+            return;
+        }
+        
+        grid.innerHTML = productsToShow.map((p, index) => `
+            <div class="product-card" style="--card-index: ${index}">
+                <img src="${p.img}" alt="${p.title}" class="product-img" loading="lazy">
+                <div class="product-info">
+                    <div class="product-genre">${p.genre}</div>
+                    <h3 class="product-title">${p.title}</h3>
+                    <p class="product-artist">${p.artist} • ${p.year}</p>
+                    <div class="product-footer">
+                        <span class="product-price">${p.price}$</span>
+                        <button class="add-btn" onclick="addToCart(${p.id})" ${p.stock == 0 ? 'disabled' : ''}>
+                            ${p.stock == 0 ? '❌ Agotado' : '🛒 Añadir'}
+                        </button>
                     </div>
                 </div>
-            `).join('');
-        }
+            </div>
+        `).join('');
+        
+        // ✨ Observador para animaciones cuando aparecen en viewport
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('.product-card').forEach(card => {
+            observer.observe(card);
+        });
+    }
 
+        // ✅ LOAD CART corregido - por usuario
         function loadCart() {
-            const savedCart = localStorage.getItem('cart');
+            if (!currentUser) {
+                cart = [];
+                return;
+            }
+            
+            // ✅ Usar clave específica del usuario
+            const cartKey = `cart_${currentUser.id}`;
+            const savedCart = localStorage.getItem(cartKey);
+            
             if (savedCart) {
                 cart = JSON.parse(savedCart);
+                console.log(`🛒 Carrito cargado para usuario ${currentUser.id}:`, cart);
+            } else {
+                cart = [];
+                console.log(`🛒 Carrito vacío para usuario ${currentUser.id}`);
             }
         }
 
+        // ✅ SAVE CART corregido - por usuario
         function saveCart() {
-            localStorage.setItem('cart', JSON.stringify(cart));
+            if (!currentUser) {
+                console.warn('⚠️ No hay usuario logueado, no se puede guardar el carrito');
+                return;
+            }
+            
+            // ✅ Usar clave específica del usuario
+            const cartKey = `cart_${currentUser.id}`;
+            localStorage.setItem(cartKey, JSON.stringify(cart));
+            console.log(`💾 Carrito guardado para usuario ${currentUser.id}:`, cart);
         }
 
+        // ✅ ADD TO CART corregido
         function addToCart(productId) {
             if (!currentUser) {
                 alert('Por favor inicia sesión para comprar');
                 openAuth();
                 return;
             }
+            
             if (currentUser.is_admin) {
                 alert('Los administradores no pueden comprar');
                 return;
             }
+            
             const product = products.find(p => p.id === productId);
+            
+            if (!product) {
+                alert('Producto no encontrado');
+                return;
+            }
+            
+            if (product.stock <= 0) {
+                alert('Producto agotado');
+                return;
+            }
+            
             const existing = cart.find(item => item.id === productId);
+            
             if (existing) {
+                // Verificar que no exceda el stock disponible
+                if (existing.quantity >= product.stock) {
+                    alert(`Solo hay ${product.stock} unidades disponibles`);
+                    return;
+                }
                 existing.quantity++;
             } else {
                 cart.push({...product, quantity: 1});
             }
+            
             saveCart();
             updateCartBadge();
-            alert(`${product.title} añadido al carrito`);
+            alert(`✅ ${product.title} añadido al carrito`);
         }
 
-        function updateCartBadge() {
-            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-            document.getElementById('cartBadge').textContent = count;
-        }
+    // ✅ UPDATE CART BADGE
+    function updateCartBadge() {
+        const badge = document.getElementById('cartBadge');
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        
+        // Trigger animación de bounce
+        badge.style.animation = 'none';
+        setTimeout(() => {
+            badge.style.animation = 'bounce 0.5s ease';
+            badge.textContent = count;
+        }, 10);
+    }
 
-        function openCart() {
-            if (!currentUser) {
-                alert('Por favor inicia sesión');
-                openAuth();
-                return;
-            }
-            const modal = document.getElementById('cartModal');
-            const itemsContainer = document.getElementById('cartItems');
-            
-            if (cart.length === 0) {
-                itemsContainer.innerHTML = '<div class="empty-state"><p>Tu carrito está vacío</p></div>';
-            } else {
-                itemsContainer.innerHTML = cart.map(item => `
-                    <div class="cart-item">
-                        <img src="${item.img}" class="cart-item-img">
-                        <div class="cart-item-info">
-                            <h4>${item.title}</h4>
-                            <p>${item.artist}</p>
-                            <p><strong>${item.price}$</strong></p>
-                        </div>
-                        <div class="quantity-controls">
-                            <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
-                            <span>${item.quantity}</span>
-                            <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
-                        </div>
+        // ✅ OPEN CART
+    function openCart() {
+        if (!currentUser) {
+            alert('Por favor inicia sesión');
+            openAuth();
+            return;
+        }
+        
+        const modal = document.getElementById('cartModal');
+        const itemsContainer = document.getElementById('cartItems');
+        
+        if (cart.length === 0) {
+            itemsContainer.innerHTML = '<div class="empty-state"><p>🛒 Tu carrito está vacío</p><p style="font-size: 0.9rem; margin-top: 0.5rem;">¡Agrega algunos vinilos increíbles!</p></div>';
+        } else {
+            itemsContainer.innerHTML = cart.map((item, index) => `
+                <div class="cart-item" style="--item-index: ${index}">
+                    <img src="${item.img}" class="cart-item-img" alt="${item.title}">
+                    <div class="cart-item-info">
+                        <h4>${item.title}</h4>
+                        <p>${item.artist}</p>
+                        <p><strong>${item.price}$</strong></p>
                     </div>
-                `).join('');
-            }
-            
-            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            document.getElementById('cartTotal').innerHTML = `<span>Total:</span><span>${total.toFixed(2)}$</span>`;
-            modal.classList.add('active');
+                    <div class="quantity-controls">
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">−</button>
+                        <span>${item.quantity}</span>
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                    </div>
+                </div>
+            `).join('');
         }
+        
+        const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        document.getElementById('cartTotal').innerHTML = `<span>Total:</span><span>${total.toFixed(2)}$</span>`;
+        modal.classList.add('active');
+    }
 
         function closeCart() {
             document.getElementById('cartModal').classList.remove('active');
         }
 
+        // ✅ UPDATE QUANTITY corregido
         function updateQuantity(productId, change) {
             const item = cart.find(i => i.id === productId);
-            item.quantity += change;
-            if (item.quantity <= 0) {
-                cart = cart.filter(i => i.id !== productId);
+            
+            if (!item) return;
+            
+            const product = products.find(p => p.id === productId);
+            
+            // Si intenta aumentar, verificar stock
+            if (change > 0 && item.quantity >= product.stock) {
+                alert(`Solo hay ${product.stock} unidades disponibles`);
+                return;
             }
+            
+            item.quantity += change;
+            
+            if (item.quantity <= 0) {
+                if (confirm(`¿Eliminar "${item.title}" del carrito?`)) {
+                    cart = cart.filter(i => i.id !== productId);
+                } else {
+                    item.quantity = 1;
+                }
+            }
+            
             saveCart();
             updateCartBadge();
-            openCart();
+            openCart(); // Refrescar vista
         }
 
-        function openCheckout() {
+        // ✅ OPEN CHECKOUT
+        async function openCheckout() {
             if (cart.length === 0) {
                 alert('El carrito está vacío');
                 return;
             }
             
-            // Autocompletar con datos guardados
-            const userData = JSON.parse(localStorage.getItem('userData') || '{}');
-            const paymentMethods = JSON.parse(localStorage.getItem('paymentMethods') || '[]');
+            // Cargar datos del usuario desde la base de datos
+            await loadUserDataForCheckout();
             
-            // Autocompletar datos de envío
-            if (userData.name) document.getElementById('shipName').value = userData.name;
-            if (userData.email) document.getElementById('shipEmail').value = userData.email;
-            if (userData.phone) document.getElementById('shipPhone').value = userData.phone;
-            if (userData.address) document.getElementById('shipAddress').value = userData.address;
-            if (userData.city) document.getElementById('shipCity').value = userData.city;
-            if (userData.zip) document.getElementById('shipZip').value = userData.zip;
-            if (userData.country) document.getElementById('shipCountry').value = userData.country;
-            
-            // Autocompletar datos de pago si existe una tarjeta guardada
-            if (paymentMethods.length > 0) {
-                const lastCard = paymentMethods[paymentMethods.length - 1];
-                document.getElementById('cardNumber').value = '**** **** **** ' + lastCard.last4;
-                document.getElementById('cardName').value = lastCard.name;
-                document.getElementById('cardExpiry').value = lastCard.expiry;
-            }
+            // Cargar tarjetas guardadas
+            await loadSavedCardsForCheckout();
             
             closeCart();
             document.getElementById('checkoutModal').classList.add('active');
+        }
+        
+        async function loadUserDataForCheckout() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/users.php?action=get&user_id=${currentUser.id}`, {
+                    headers: {
+                        'User-ID': currentUser.id
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    const user = data.data;
+                    document.getElementById('shipName').value = user.name || '';
+                    document.getElementById('shipEmail').value = user.email || '';
+                    document.getElementById('shipPhone').value = user.phone || '';
+                    document.getElementById('shipAddress').value = user.address || '';
+                    document.getElementById('shipCity').value = user.city || '';
+                    document.getElementById('shipZip').value = user.zip || '';
+                    document.getElementById('shipCountry').value = user.country || '';
+                }
+            } catch (error) {
+                console.error('Error al cargar datos del usuario:', error);
+            }
+        }
+
+        async function loadSavedCardsForCheckout() {
+            if (!currentUser) return;
+            
+            try {
+                console.log('💳 Cargando tarjetas guardadas para checkout...');
+                
+                const response = await fetch(`${API_URL}/payment_methods.php?action=list`, {
+                    headers: {
+                        'User-ID': currentUser.id
+                    }
+                });
+                
+                const data = await response.json();
+                console.log('📦 Tarjetas recibidas:', data);
+                
+                if (data.success && data.data.length > 0) {
+                    savedPaymentMethods = data.data;
+                    const select = document.getElementById('savedCardSelect');
+                    
+                    // Llenar el select con las tarjetas
+                    select.innerHTML = '<option value="">-- Selecciona una tarjeta --</option>' +
+                        savedPaymentMethods.map(card => `
+                            <option value="${card.id}">
+                                ${card.card_brand} •••• ${card.card_last4} - ${card.card_holder_name} (Exp: ${card.expiry_month}/${card.expiry_year})
+                            </option>
+                        `).join('');
+                    
+                    // Si hay tarjetas, seleccionar la opción "Usar tarjeta guardada" por defecto
+                    document.getElementById('useSavedCard').checked = true;
+                    togglePaymentOption();
+                    
+                    console.log('✅ Tarjetas cargadas en el selector');
+                } else {
+                    // No hay tarjetas guardadas, mostrar solo la opción de nueva tarjeta
+                    document.getElementById('useNewCard').checked = true;
+                    document.getElementById('useSavedCard').parentElement.style.display = 'none';
+                    togglePaymentOption();
+                    console.log('ℹ️ No hay tarjetas guardadas');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error al cargar tarjetas:', error);
+                document.getElementById('useNewCard').checked = true;
+                document.getElementById('useSavedCard').parentElement.style.display = 'none';
+                togglePaymentOption();
+            }
+        }
+
+        function togglePaymentOption() {
+            const useSaved = document.getElementById('useSavedCard').checked;
+            const savedSection = document.getElementById('savedCardsSection');
+            const newSection = document.getElementById('newCardSection');
+            
+            if (useSaved) {
+                savedSection.style.display = 'block';
+                newSection.style.display = 'none';
+            } else {
+                savedSection.style.display = 'none';
+                newSection.style.display = 'block';
+            }
         }
 
         function closeCheckout() {
@@ -1140,14 +1475,73 @@
         }
 
         async function processCheckout() {
-            const fields = ['shipName', 'shipEmail', 'shipPhone', 'shipAddress', 'shipCity', 'shipZip', 'shipCountry', 'cardNumber', 'cardName', 'cardExpiry', 'cardCVV'];
-            for (let field of fields) {
+            // Validar datos de envío
+            const shippingFields = ['shipName', 'shipEmail', 'shipPhone', 'shipAddress', 'shipCity', 'shipZip', 'shipCountry'];
+            for (let field of shippingFields) {
                 if (!document.getElementById(field).value) {
-                    alert('Por favor completa todos los campos');
+                    alert('❌ Por favor completa todos los campos de envío');
                     return;
                 }
             }
             
+            let paymentInfo = {};
+            const useSavedCard = document.getElementById('useSavedCard').checked;
+            
+            if (useSavedCard) {
+                // ✅ USAR TARJETA GUARDADA
+                const selectedCardId = document.getElementById('savedCardSelect').value;
+                
+                if (!selectedCardId) {
+                    alert('❌ Por favor selecciona una tarjeta');
+                    return;
+                }
+                
+                const selectedCard = savedPaymentMethods.find(c => c.id == selectedCardId);
+                paymentInfo = {
+                    payment_method: `${selectedCard.card_brand} •••• ${selectedCard.card_last4}`,
+                    card_id: selectedCard.id
+                };
+                
+                console.log('💳 Usando tarjeta guardada:', paymentInfo);
+                
+            } else {
+                // ✅ USAR NUEVA TARJETA
+                const cardNumber = document.getElementById('cardNumber').value;
+                const cardName = document.getElementById('cardName').value;
+                const cardExpiry = document.getElementById('cardExpiry').value;
+                const cardCVV = document.getElementById('cardCVV').value;
+                
+                if (!cardNumber || !cardName || !cardExpiry || !cardCVV) {
+                    alert('❌ Por favor completa todos los campos de pago');
+                    return;
+                }
+                
+                if (cardNumber.replace(/\s/g, '').length < 15) {
+                    alert('❌ Número de tarjeta inválido');
+                    return;
+                }
+                
+                if (!cardExpiry.match(/^\d{2}\/\d{2}$/)) {
+                    alert('❌ Formato de expiración inválido (use MM/AA)');
+                    return;
+                }
+                
+                paymentInfo = {
+                    payment_method: `**** **** **** ${cardNumber.slice(-4)}`,
+                    card_number_last4: cardNumber.slice(-4),
+                    card_holder_name: cardName
+                };
+                
+                // ✅ GUARDAR TARJETA si el usuario marcó la opción
+                const shouldSaveCard = document.getElementById('saveCardCheckbox').checked;
+                if (shouldSaveCard) {
+                    await saveNewPaymentMethod(cardNumber, cardName, cardExpiry);
+                }
+                
+                console.log('💳 Usando nueva tarjeta:', paymentInfo);
+            }
+            
+            // Preparar datos de la orden
             const orderData = {
                 customer_name: document.getElementById('shipName').value,
                 customer_email: document.getElementById('shipEmail').value,
@@ -1156,22 +1550,83 @@
                 shipping_city: document.getElementById('shipCity').value,
                 shipping_zip: document.getElementById('shipZip').value,
                 shipping_country: document.getElementById('shipCountry').value,
-                payment_method: `**** **** **** ${document.getElementById('cardNumber').value.slice(-4)}`,
+                payment_method: paymentInfo.payment_method,
                 items: cart
             };
-
-            const response = await apiCall('orders.php', 'POST', orderData);
             
-            if (response.success) {
-                alert(`¡Compra realizada con éxito! Total: ${response.data.total.toFixed(2)}$`);
-                cart = [];
-                saveCart();
-                updateCartBadge();
-                closeCheckout();
-                fields.forEach(field => document.getElementById(field).value = '');
-                await loadProducts();
-            } else {
-                alert('Error al procesar el pedido: ' + response.message);
+            console.log('📤 Enviando orden:', orderData);
+
+            try {
+                const response = await apiCall('orders.php', 'POST', orderData);
+                
+                if (response.success) {
+                    alert(`✅ ¡Compra realizada con éxito!\n\nTotal: ${response.data.total.toFixed(2)}$\nMétodo de pago: ${paymentInfo.payment_method}`);
+                    
+                    // Limpiar carrito
+                    cart = [];
+                    saveCart();
+                    updateCartBadge();
+                    
+                    // Cerrar modal
+                    closeCheckout();
+                    
+                    // Limpiar formulario
+                    document.getElementById('cardNumber').value = '';
+                    document.getElementById('cardName').value = '';
+                    document.getElementById('cardExpiry').value = '';
+                    document.getElementById('cardCVV').value = '';
+                    document.getElementById('saveCardCheckbox').checked = false;
+                    
+                    // Recargar productos (actualizar stock)
+                    await loadProducts();
+                } else {
+                    alert('❌ Error al procesar el pedido: ' + response.message);
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                alert('❌ Error de conexión con el servidor');
+            }
+        }
+
+        async function saveNewPaymentMethod(cardNumber, cardName, cardExpiry) {
+            const cleanNumber = cardNumber.replace(/\s/g, '');
+            const [expiryMonth, expiryYear] = cardExpiry.split('/');
+            
+            // Detectar marca de tarjeta
+            let cardBrand = 'Unknown';
+            if (cleanNumber.startsWith('4')) cardBrand = 'Visa';
+            else if (cleanNumber.startsWith('5')) cardBrand = 'Mastercard';
+            else if (cleanNumber.startsWith('37') || cleanNumber.startsWith('34')) cardBrand = 'American Express';
+            
+            const paymentData = {
+                card_last4: cleanNumber.slice(-4),
+                card_brand: cardBrand,
+                card_holder_name: cardName,
+                expiry_month: expiryMonth,
+                expiry_year: `20${expiryYear}`
+            };
+            
+            try {
+                console.log('💾 Guardando nueva tarjeta:', paymentData);
+                
+                const response = await fetch(`${API_URL}/payment_methods.php?action=add`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-ID': currentUser.id
+                    },
+                    body: JSON.stringify(paymentData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ Tarjeta guardada correctamente');
+                } else {
+                    console.warn('⚠️ No se pudo guardar la tarjeta:', data.message);
+                }
+            } catch (error) {
+                console.error('❌ Error al guardar tarjeta:', error);
             }
         }
 
@@ -1196,6 +1651,7 @@
             event.target.textContent = isLoginMode ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia sesión';
         }
 
+        // ✅ HANDLE AUTH corregido
         async function handleAuth() {
             const email = document.getElementById('authEmail').value;
             const password = document.getElementById('authPassword').value;
@@ -1221,29 +1677,45 @@
                 localStorage.setItem('token', response.data.token);
                 localStorage.setItem('user', JSON.stringify(currentUser));
                 
+                console.log('✅ Sesión iniciada:', currentUser);
+                
                 if (currentUser.is_admin) {
                     window.location.href = 'admin.html';
                 } else {
                     updateAuthButton();
                     closeAuth();
-                    alert(isLoginMode ? 'Sesión iniciada con éxito' : 'Registro exitoso');
+                    
+                    // ✅ Cargar carrito del usuario que acaba de iniciar sesión
+                    loadCart();
+                    updateCartBadge();
+                    
+                    alert(isLoginMode ? '✅ Sesión iniciada con éxito' : '✅ Registro exitoso');
                 }
             } else {
-                alert('Error: ' + response.message);
+                alert('❌ Error: ' + response.message);
             }
         }
 
+        // ✅ LOGOUT corregido
         function logout() {
             if (!confirm('¿Estás seguro de que deseas cerrar sesión?')) {
                 return;
             }
+            
+            console.log('🚪 Cerrando sesión del usuario:', currentUser?.id);
+            
+            // Limpiar sesión
             currentUser = null;
+            cart = [];
+            
             localStorage.removeItem('token');
             localStorage.removeItem('user');
+            
             updateCartBadge();
             document.getElementById('authBtn').textContent = 'Iniciar Sesión';
             document.getElementById('userDropdown').classList.remove('active');
-            alert('Sesión cerrada');
+            
+            alert('✅ Sesión cerrada');
             window.location.reload();
         }
 
@@ -1253,22 +1725,45 @@
             window.location.href = 'profile.html';
         }
 
-        function openAccount() {
+        async function openAccount() {
             if (!currentUser) return;
             
-            const accountData = JSON.parse(localStorage.getItem('userData') || '{}');
+            try {
+                // Cargar datos del usuario desde la base de datos
+                const response = await fetch(`${API_URL}/users.php?action=get&user_id=${currentUser.id}`, {
+                    headers: {
+                        'User-ID': currentUser.id
+                    }
+                });
+                
+                const data = await response.json();
+                console.log('📥 Datos del usuario desde BD:', data);
+                
+                if (data.success && data.data) {
+                    const user = data.data;
+                    document.getElementById('accountName').value = user.name || '';
+                    document.getElementById('accountEmail').value = user.email || '';
+                    document.getElementById('accountPhone').value = user.phone || '';
+                    document.getElementById('accountAddress').value = user.address || '';
+                    document.getElementById('accountCity').value = user.city || '';
+                    document.getElementById('accountZip').value = user.zip || '';
+                    document.getElementById('accountCountry').value = user.country || '';
+                } else {
+                    // Si falla, usar datos del usuario actual
+                    document.getElementById('accountName').value = currentUser.name || '';
+                    document.getElementById('accountEmail').value = currentUser.email || '';
+                }
+            } catch (error) {
+                console.error('Error al cargar datos:', error);
+                document.getElementById('accountName').value = currentUser.name || '';
+                document.getElementById('accountEmail').value = currentUser.email || '';
+            }
             
-            document.getElementById('accountName').value = accountData.name || currentUser.name || '';
-            document.getElementById('accountEmail').value = accountData.email || currentUser.email || '';
-            document.getElementById('accountPhone').value = accountData.phone || '';
-            document.getElementById('accountAddress').value = accountData.address || '';
-            document.getElementById('accountCity').value = accountData.city || '';
-            document.getElementById('accountZip').value = accountData.zip || '';
-            document.getElementById('accountCountry').value = accountData.country || '';
-            document.getElementById('accountCardNumber').value = accountData.cardNumber || '';
-            document.getElementById('accountCardName').value = accountData.cardName || '';
-            document.getElementById('accountCardExpiry').value = accountData.cardExpiry || '';
-            document.getElementById('accountCardCVV').value = accountData.cardCVV || '';
+            // Limpiar campos de tarjeta y contraseña
+            document.getElementById('accountCardNumber').value = '';
+            document.getElementById('accountCardName').value = '';
+            document.getElementById('accountCardExpiry').value = '';
+            document.getElementById('accountCardCVV').value = '';
             document.getElementById('accountPassword').value = '';
             document.getElementById('accountPasswordConfirm').value = '';
             
@@ -1296,23 +1791,14 @@
                 address: document.getElementById('accountAddress').value,
                 city: document.getElementById('accountCity').value,
                 zip: document.getElementById('accountZip').value,
-                country: document.getElementById('accountCountry').value,
-                cardNumber: document.getElementById('accountCardNumber').value,
-                cardName: document.getElementById('accountCardName').value,
-                cardExpiry: document.getElementById('accountCardExpiry').value,
-                cardCVV: document.getElementById('accountCardCVV').value
+                country: document.getElementById('accountCountry').value
             };
             
-            // Validar campos obligatorios
             if (!accountData.name || !accountData.email) {
                 alert('El nombre y el email son obligatorios');
                 return;
             }
             
-            // Guardar en localStorage
-            localStorage.setItem('userData', JSON.stringify(accountData));
-            
-            // Preparar datos para la API
             const updateData = {
                 user_id: currentUser.id,
                 name: accountData.name,
@@ -1324,15 +1810,13 @@
                 country: accountData.country
             };
             
-            // Si hay contraseña nueva, agregarla
             if (password) {
                 updateData.password = password;
             }
             
-            console.log('Enviando datos al servidor:', updateData);
+            console.log('📤 Enviando al servidor:', updateData);
             
             try {
-                // Llamar a la API para actualizar el usuario
                 const response = await fetch(`${API_URL}/users.php?action=update`, {
                     method: 'PUT',
                     headers: {
@@ -1342,45 +1826,39 @@
                     body: JSON.stringify(updateData)
                 });
                 
-                console.log('Respuesta del servidor:', response.status);
-                const data = await response.json();
-                console.log('Datos de respuesta:', data);
+                console.log('📥 Status de respuesta:', response.status);
+                
+                const text = await response.text();
+                console.log('📄 Respuesta raw:', text);
+                
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error('❌ Error al parsear JSON:', e);
+                    alert('❌ Error del servidor: La respuesta no es JSON válida.\n\nVerifica que el archivo api/users.php existe y no tiene errores PHP.\n\nRespuesta del servidor:\n' + text.substring(0, 200));
+                    return;
+                }
+                
+                console.log('📦 Datos parseados:', data);
                 
                 if (data.success) {
-                    // Actualizar datos del usuario en localStorage
                     currentUser.name = accountData.name;
                     currentUser.email = accountData.email;
                     localStorage.setItem('user', JSON.stringify(currentUser));
                     updateAuthButton();
                     
-                    // Guardar método de pago si hay tarjeta
-                    if (accountData.cardNumber) {
-                        const methods = JSON.parse(localStorage.getItem('paymentMethods') || '[]');
-                        const exists = methods.some(m => m.last4 === accountData.cardNumber.slice(-4));
-                        
-                        if (!exists) {
-                            methods.push({
-                                last4: accountData.cardNumber.slice(-4),
-                                name: accountData.cardName,
-                                expiry: accountData.cardExpiry
-                            });
-                            localStorage.setItem('paymentMethods', JSON.stringify(methods));
-                        }
-                    }
-                    
-                    // Limpiar campos de contraseña
                     document.getElementById('accountPassword').value = '';
                     document.getElementById('accountPasswordConfirm').value = '';
                     
-                    alert('✅ Datos guardados correctamente en el servidor');
+                    alert('✅ ¡Datos actualizados correctamente en la base de datos!' + (password ? '\n\nTu contraseña ha sido cambiada.' : ''));
                     closeAccount();
                 } else {
-                    console.error('Error del servidor:', data.message);
-                    alert('⚠️ Error al guardar en el servidor: ' + (data.message || 'Error desconocido') + '\n\nLos datos se guardaron localmente, pero revisa la consola para más detalles.');
+                    alert('❌ Error del servidor: ' + data.message);
                 }
             } catch (error) {
-                console.error('Error al actualizar datos:', error);
-                alert('⚠️ No se pudo conectar con el servidor: ' + error.message + '\n\nLos datos se guardaron localmente.');
+                console.error('❌ Error de red:', error);
+                alert('❌ Error de conexión con el servidor:\n' + error.message + '\n\nVerifica que:\n1. El servidor esté corriendo\n2. El archivo api/users.php existe\n3. La ruta API_URL sea correcta: ' + API_URL);
             }
         }
 

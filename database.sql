@@ -69,6 +69,20 @@ CREATE TABLE IF NOT EXISTS favorites (
     UNIQUE KEY unique_favorite (user_id, product_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE payment_methods (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    card_last4 VARCHAR(4) NOT NULL,
+    card_brand VARCHAR(20) DEFAULT 'Unknown',
+    card_holder_name VARCHAR(100) NOT NULL,
+    expiry_month VARCHAR(2) NOT NULL,
+    expiry_year VARCHAR(4) NOT NULL,
+    is_default BOOLEAN DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Insertar usuario administrador (password: admin123)
 INSERT INTO users (name, email, password, is_admin) VALUES 
 ('Administrador', 'admin@vinilo.com', 'admin123', 1);

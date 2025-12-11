@@ -20,8 +20,10 @@ try {
     $data = json_decode(file_get_contents('php://input'), true);
     
     if ($action === 'register') {
-        // REGISTRO
-        $query = "INSERT INTO users (name, email, password, is_admin) VALUES (:name, :email, :password, 0)";
+        // ✅ REGISTRO - Ahora acepta is_admin
+        $isAdmin = isset($data['is_admin']) ? (int)$data['is_admin'] : 0;
+        
+        $query = "INSERT INTO users (name, email, password, is_admin) VALUES (:name, :email, :password, :is_admin)";
         $stmt = $conn->prepare($query);
         
         $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
@@ -29,7 +31,8 @@ try {
         $stmt->execute([
             ':name' => $data['name'],
             ':email' => $data['email'],
-            ':password' => $hashedPassword
+            ':password' => $hashedPassword,
+            ':is_admin' => $isAdmin
         ]);
         
         $userId = $conn->lastInsertId();
@@ -42,7 +45,7 @@ try {
         
         echo json_encode([
             'success' => true,
-            'message' => 'Registro exitoso',
+            'message' => $isAdmin ? 'Administrador creado exitosamente' : 'Registro exitoso',
             'data' => [
                 'user' => $user,
                 'token' => base64_encode($userId)

@@ -510,20 +510,26 @@
     </div>
 
     <script>
+        // ============================================
+        // SCRIPT FINAL PARA PROFILE.HTML
+        // 100% DATOS DESDE BASE DE DATOS
+        // 0% DATOS DESDE LOCALSTORAGE
+        // ============================================
+
         const API_URL = 'http://localhost/vinilo/api';
         let currentUser = null;
         let currentTab = 'personal';
 
         // Inicializar
-        function init() {
-            checkAuth();
-            loadUserData();
-            loadPaymentMethods();
-            loadOrders();
+        async function init() {
+            await checkAuth();
+            await loadUserDataFromDB(); // ✅ CARGAR DESDE BD
+            loadPaymentMethods(); // Estos sí van en localStorage (por usuario)
+            await loadOrders();
         }
 
         // Verificar autenticación
-        function checkAuth() {
+        async function checkAuth() {
             const token = localStorage.getItem('token');
             const userData = localStorage.getItem('user');
             
@@ -541,8 +547,9 @@
                 return;
             }
 
-            document.getElementById('userName').textContent = currentUser.name;
-            document.getElementById('userEmail').textContent = currentUser.email;
+            // ✅ TEMPORAL: Mostrar nombre/email del localStorage hasta que cargue la BD
+            document.getElementById('userName').textContent = currentUser.name || 'Cargando...';
+            document.getElementById('userEmail').textContent = currentUser.email || 'Cargando...';
         }
 
         // Cambiar de tab
@@ -558,21 +565,101 @@
             document.getElementById(tab + 'Tab').classList.add('active');
         }
 
-        // Cargar datos del usuario
-        function loadUserData() {
-            const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        // ✅✅✅ CARGAR DATOS DESDE BASE DE DATOS (LA FUNCIÓN MÁS IMPORTANTE)
+        async function loadUserDataFromDB() {
+            if (!currentUser) {
+                console.error('❌ No hay usuario logueado');
+                return;
+            }
             
-            document.getElementById('profileName').value = userData.name || currentUser.name || '';
-            document.getElementById('profileEmail').value = userData.email || currentUser.email || '';
-            document.getElementById('profilePhone').value = userData.phone || '';
-            document.getElementById('profileAddress').value = userData.address || '';
-            document.getElementById('profileCity').value = userData.city || '';
-            document.getElementById('profileZip').value = userData.zip || '';
-            document.getElementById('profileCountry').value = userData.country || '';
+            try {
+                console.log('🔍 Solicitando datos de la BD para user_id:', currentUser.id);
+                console.log('🌐 URL:', `${API_URL}/users.php?action=get&user_id=${currentUser.id}`);
+                
+                const response = await fetch(`${API_URL}/users.php?action=get&user_id=${currentUser.id}`, {
+                    method: 'GET',
+                    headers: {
+                        'User-ID': currentUser.id,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('📡 Status de respuesta:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const text = await response.text();
+                console.log('📄 Respuesta raw del servidor:', text);
+                
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error('❌ Error al parsear JSON:', e);
+                    console.error('❌ Respuesta recibida:', text.substring(0, 500));
+                    alert('❌ Error del servidor: La respuesta no es JSON válida.\n\nVerifica el archivo api/users.php');
+                    return;
+                }
+                
+                console.log('📦 Datos parseados:', data);
+                
+                if (data.success && data.data) {
+                    const user = data.data;
+                    
+                    console.log('✅ Datos del usuario recibidos:');
+                    console.log('   - Nombre:', user.name);
+                    console.log('   - Email:', user.email);
+                    console.log('   - Teléfono:', user.phone);
+                    console.log('   - Dirección:', user.address);
+                    console.log('   - Ciudad:', user.city);
+                    console.log('   - Código Postal:', user.zip);
+                    console.log('   - País:', user.country);
+                    
+                    // ✅ RELLENAR FORMULARIO CON DATOS DE LA BD
+                    document.getElementById('profileName').value = user.name || '';
+                    document.getElementById('profileEmail').value = user.email || '';
+                    document.getElementById('profilePhone').value = user.phone || '';
+                    document.getElementById('profileAddress').value = user.address || '';
+                    document.getElementById('profileCity').value = user.city || '';
+                    document.getElementById('profileZip').value = user.zip || '';
+                    document.getElementById('profileCountry').value = user.country || '';
+                    
+                    // ✅ ACTUALIZAR HEADER CON DATOS DE LA BD
+                    document.getElementById('userName').textContent = user.name || 'Usuario';
+                    document.getElementById('userEmail').textContent = user.email || '';
+                    
+                    // ✅ ACTUALIZAR currentUser con datos frescos de la BD
+                    currentUser.name = user.name;
+                    currentUser.email = user.email;
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    
+                    console.log('✅✅✅ DATOS CARGADOS EXITOSAMENTE DESDE LA BASE DE DATOS');
+                    
+                } else {
+                    console.error('❌ Respuesta sin éxito:', data);
+                    alert('❌ Error al cargar datos: ' + (data.message || 'Error desconocido'));
+                }
+                
+            } catch (error) {
+                console.error('❌❌❌ ERROR CRÍTICO al cargar desde BD:', error);
+                console.error('Stack trace:', error.stack);
+                alert('❌ ERROR DE CONEXIÓN\n\n' + 
+                    'No se pudieron cargar los datos desde el servidor.\n\n' +
+                    'Detalles: ' + error.message + '\n\n' +
+                    'Verifica:\n' +
+                    '1. Que el servidor esté corriendo\n' +
+                    '2. Que la URL de la API sea correcta: ' + API_URL + '\n' +
+                    '3. Que el archivo api/users.php existe\n' +
+                    '4. Revisa la consola (F12) para más detalles');
+            }
         }
 
-        // Guardar datos personales
-        function savePersonalData() {
+        // ✅ GUARDAR DATOS PERSONALES EN LA BD
+        async function savePersonalData() {
+            if (!currentUser) return;
+            
             const userData = {
                 name: document.getElementById('profileName').value,
                 email: document.getElementById('profileEmail').value,
@@ -585,28 +672,24 @@
 
             // Validar campos obligatorios
             if (!userData.name || !userData.email) {
-                alert('El nombre y el email son obligatorios');
+                alert('❌ El nombre y el email son obligatorios');
                 return;
             }
 
             // Cambiar contraseña si se proporcionó
-            const currentPassword = document.getElementById('currentPassword').value;
             const newPassword = document.getElementById('newPassword').value;
             const confirmPassword = document.getElementById('confirmPassword').value;
             
             if (newPassword) {
                 if (newPassword !== confirmPassword) {
-                    alert('Las contraseñas no coinciden');
+                    alert('❌ Las contraseñas no coinciden');
                     return;
                 }
                 if (newPassword.length < 6) {
-                    alert('La contraseña debe tener al menos 6 caracteres');
+                    alert('❌ La contraseña debe tener al menos 6 caracteres');
                     return;
                 }
             }
-
-            // Guardar en localStorage
-            localStorage.setItem('userData', JSON.stringify(userData));
             
             // Preparar datos para la API
             const updateData = {
@@ -620,116 +703,285 @@
                 country: userData.country
             };
             
-            // Si hay contraseña nueva, agregarla
             if (newPassword) {
                 updateData.password = newPassword;
             }
             
-            // Llamar a la API
-            fetch(`${API_URL}/users.php?action=update`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'User-ID': currentUser.id
-                },
-                body: JSON.stringify(updateData)
-            })
-            .then(response => response.json())
-            .then(data => {
+            try {
+                console.log('📤 Guardando en BD:', updateData);
+                
+                const response = await fetch(`${API_URL}/users.php?action=update`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-ID': currentUser.id
+                    },
+                    body: JSON.stringify(updateData)
+                });
+                
+                const data = await response.json();
+                console.log('📥 Respuesta del servidor:', data);
+                
                 if (data.success) {
-                    // Actualizar usuario actual
-                    currentUser.name = userData.name;
-                    currentUser.email = userData.email;
-                    localStorage.setItem('user', JSON.stringify(currentUser));
-                    
-                    document.getElementById('userName').textContent = userData.name;
-                    document.getElementById('userEmail').textContent = userData.email;
-                    
                     // Limpiar campos de contraseña
                     document.getElementById('currentPassword').value = '';
                     document.getElementById('newPassword').value = '';
                     document.getElementById('confirmPassword').value = '';
                     
-                    alert('✅ Datos guardados exitosamente en el servidor');
+                    alert('✅ Datos guardados exitosamente en la base de datos' + 
+                        (newPassword ? '\n\n🔒 Tu contraseña ha sido actualizada.' : ''));
+                    
+                    // ✅ RECARGAR DATOS DESDE BD PARA CONFIRMAR
+                    await loadUserDataFromDB();
                 } else {
-                    alert('⚠️ Error al guardar en el servidor: ' + (data.message || 'Error desconocido') + '\nLos datos se guardaron localmente.');
+                    alert('❌ Error al guardar: ' + (data.message || 'Error desconocido'));
                 }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('⚠️ No se pudo conectar con el servidor\nLos datos se guardaron localmente.');
-            });
-        }
-
-        // Cargar métodos de pago
-        function loadPaymentMethods() {
-            const methods = JSON.parse(localStorage.getItem('paymentMethods') || '[]');
-            const container = document.getElementById('paymentMethods');
-            
-            if (methods.length === 0) {
-                container.innerHTML = '<div class="empty-state"><p>No tienes métodos de pago guardados</p></div>';
-                return;
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                alert('❌ No se pudo conectar con el servidor:\n' + error.message);
             }
-
-            container.innerHTML = methods.map((method, index) => `
-                <div class="card-info">
-                    <div class="card-number">💳 •••• •••• •••• ${method.last4}</div>
-                    <div class="card-details">
-                        <span>${method.name}</span>
-                        <span>Expira: ${method.expiry}</span>
-                        <button class="btn btn-danger btn-sm" onclick="removePaymentMethod(${index})">🗑️ Eliminar</button>
-                    </div>
-                </div>
-            `).join('');
         }
 
-        // Agregar método de pago
-        function addPaymentMethod() {
-            const cardNumber = document.getElementById('cardNumber').value;
+        // ✅ Cargar métodos de pago (POR USUARIO)
+        async function loadPaymentMethods() {
+            if (!currentUser) return;
+            
+            const container = document.getElementById('paymentMethods');
+            container.innerHTML = '<div class="empty-state"><p>⏳ Cargando métodos de pago...</p></div>';
+            
+            try {
+                console.log('💳 Cargando métodos de pago desde BD para user:', currentUser.id);
+                
+                const response = await fetch(`${API_URL}/payment_methods.php?action=list`, {
+                    headers: {
+                        'User-ID': currentUser.id
+                    }
+                });
+                
+                const data = await response.json();
+                console.log('📦 Métodos de pago recibidos:', data);
+                
+                if (data.success && data.data.length > 0) {
+                    const methods = data.data;
+                    
+                    container.innerHTML = methods.map(method => `
+                        <div class="card-info">
+                            <div class="card-number">
+                                💳 •••• •••• •••• ${method.card_last4}
+                                ${method.is_default ? '<span style="background: #10b981; color: white; padding: 0.2rem 0.5rem; border-radius: 5px; font-size: 0.75rem; margin-left: 0.5rem;">Predeterminada</span>' : ''}
+                            </div>
+                            <div class="card-details">
+                                <span><strong>${method.card_holder_name}</strong></span>
+                                <span>${method.card_brand || 'Tarjeta'}</span>
+                                <span>Expira: ${method.expiry_month}/${method.expiry_year}</span>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    ${!method.is_default ? `<button class="btn btn-primary btn-sm" onclick="setDefaultPaymentMethod(${method.id})">⭐ Predeterminada</button>` : ''}
+                                    <button class="btn btn-danger btn-sm" onclick="removePaymentMethod(${method.id})">🗑️ Eliminar</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    console.log('✅ Métodos de pago cargados correctamente');
+                } else {
+                    container.innerHTML = '<div class="empty-state"><p>No tienes métodos de pago guardados</p></div>';
+                }
+                
+            } catch (error) {
+                console.error('❌ Error al cargar métodos de pago:', error);
+                container.innerHTML = '<div class="empty-state"><p>❌ Error al cargar métodos de pago</p></div>';
+            }
+        }
+
+        // ✅ Agregar método de pago
+        async function addPaymentMethod() {
+            if (!currentUser) return;
+            
+            const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
             const cardName = document.getElementById('cardName').value;
-            const cardExpiry = document.getElementById('cardExpiry').value;
+            const cardExpiry = document.getElementById('cardExpiry').value; // MM/AA
             const cardCVV = document.getElementById('cardCVV').value;
 
+            // Validaciones
             if (!cardNumber || !cardName || !cardExpiry || !cardCVV) {
-                alert('Por favor completa todos los campos');
+                alert('❌ Por favor completa todos los campos');
                 return;
             }
 
-            if (cardNumber.replace(/\s/g, '').length < 15) {
-                alert('Número de tarjeta inválido');
+            if (cardNumber.length < 15 || cardNumber.length > 16) {
+                alert('❌ Número de tarjeta inválido');
                 return;
             }
 
-            const methods = JSON.parse(localStorage.getItem('paymentMethods') || '[]');
-            methods.push({
-                last4: cardNumber.slice(-4),
-                name: cardName,
-                expiry: cardExpiry
-            });
+            if (!cardNumber.match(/^\d+$/)) {
+                alert('❌ El número de tarjeta debe contener solo dígitos');
+                return;
+            }
 
-            localStorage.setItem('paymentMethods', JSON.stringify(methods));
+            if (!cardExpiry.match(/^\d{2}\/\d{2}$/)) {
+                alert('❌ Formato de expiración inválido (use MM/AA)');
+                return;
+            }
+
+            if (cardCVV.length < 3 || cardCVV.length > 4) {
+                alert('❌ CVV inválido');
+                return;
+            }
+
+            // Extraer mes y año
+            const [expiryMonth, expiryYear] = cardExpiry.split('/');
+            const fullYear = `20${expiryYear}`;
+
+            // Validar fecha de expiración
+            const now = new Date();
+            const expDate = new Date(parseInt(fullYear), parseInt(expiryMonth) - 1);
             
-            // Limpiar formulario
-            document.getElementById('cardNumber').value = '';
-            document.getElementById('cardName').value = '';
-            document.getElementById('cardExpiry').value = '';
-            document.getElementById('cardCVV').value = '';
-            
-            loadPaymentMethods();
-            alert('✅ Tarjeta agregada exitosamente');
+            if (expDate < now) {
+                alert('❌ La tarjeta está vencida');
+                return;
+            }
+
+            // Detectar tipo de tarjeta
+            let cardBrand = 'Unknown';
+            if (cardNumber.startsWith('4')) cardBrand = 'Visa';
+            else if (cardNumber.startsWith('5')) cardBrand = 'Mastercard';
+            else if (cardNumber.startsWith('37') || cardNumber.startsWith('34')) cardBrand = 'American Express';
+
+            const paymentData = {
+                card_last4: cardNumber.slice(-4),
+                card_brand: cardBrand,
+                card_holder_name: cardName,
+                expiry_month: expiryMonth,
+                expiry_year: fullYear
+            };
+
+            try {
+                console.log('💳 Agregando método de pago:', paymentData);
+                
+                const response = await fetch(`${API_URL}/payment_methods.php?action=add`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-ID': currentUser.id
+                    },
+                    body: JSON.stringify(paymentData)
+                });
+
+                const data = await response.json();
+                console.log('📥 Respuesta:', data);
+
+                if (data.success) {
+                    // Limpiar formulario
+                    document.getElementById('cardNumber').value = '';
+                    document.getElementById('cardName').value = '';
+                    document.getElementById('cardExpiry').value = '';
+                    document.getElementById('cardCVV').value = '';
+                    
+                    alert('✅ Tarjeta agregada exitosamente');
+                    
+                    // Recargar lista
+                    await loadPaymentMethods();
+                } else {
+                    alert('❌ Error: ' + data.message);
+                }
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                alert('❌ No se pudo agregar la tarjeta: ' + error.message);
+            }
         }
 
-        // Eliminar método de pago
-        function removePaymentMethod(index) {
+        // ✅ Eliminar método de pago
+        async function removePaymentMethod(methodId) {
+            if (!currentUser) return;
+            
             if (!confirm('¿Estás seguro de eliminar esta tarjeta?')) return;
             
-            const methods = JSON.parse(localStorage.getItem('paymentMethods') || '[]');
-            methods.splice(index, 1);
-            localStorage.setItem('paymentMethods', JSON.stringify(methods));
-            loadPaymentMethods();
+            try {
+                console.log('🗑️ Eliminando método de pago:', methodId);
+                
+                const response = await fetch(`${API_URL}/payment_methods.php?action=delete`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-ID': currentUser.id
+                    },
+                    body: JSON.stringify({ method_id: methodId })
+                });
+
+                const data = await response.json();
+                console.log('📥 Respuesta:', data);
+
+                if (data.success) {
+                    alert('✅ Tarjeta eliminada correctamente');
+                    await loadPaymentMethods();
+                } else {
+                    alert('❌ Error: ' + data.message);
+                }
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                alert('❌ No se pudo eliminar la tarjeta: ' + error.message);
+            }
         }
 
-        // Cargar pedidos
+        async function setDefaultPaymentMethod(methodId) {
+            if (!currentUser) return;
+            
+            try {
+                console.log('⭐ Estableciendo tarjeta predeterminada:', methodId);
+                
+                const response = await fetch(`${API_URL}/payment_methods.php?action=set_default`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-ID': currentUser.id
+                    },
+                    body: JSON.stringify({ method_id: methodId })
+                });
+
+                const data = await response.json();
+                console.log('📥 Respuesta:', data);
+
+                if (data.success) {
+                    alert('✅ Tarjeta predeterminada actualizada');
+                    await loadPaymentMethods();
+                } else {
+                    alert('❌ Error: ' + data.message);
+                }
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                alert('❌ No se pudo actualizar: ' + error.message);
+            }
+        }
+
+        // ✅ FORMATO AUTOMÁTICO del número de tarjeta (mientras escribe)
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardNumberInput = document.getElementById('cardNumber');
+            const cardExpiryInput = document.getElementById('cardExpiry');
+            
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\s/g, '');
+                    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                    e.target.value = formattedValue;
+                });
+            }
+            
+            if (cardExpiryInput) {
+                cardExpiryInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                    }
+                    e.target.value = value;
+                });
+            }
+        });
+
+        // ✅ Cargar pedidos
         async function loadOrders() {
             try {
                 const response = await fetch(`${API_URL}/orders.php`, {
@@ -748,7 +1000,7 @@
             }
         }
 
-        // Mostrar pedidos
+        // ✅ Mostrar pedidos
         function displayOrders(orders) {
             const totalOrders = orders.length;
             const totalSpent = orders.reduce((sum, o) => sum + parseFloat(o.total), 0);
@@ -780,7 +1032,7 @@
             }).join('');
         }
 
-        // Cerrar sesión
+        // ✅ Cerrar sesión
         function logout() {
             if (confirm('¿Estás seguro de cerrar sesión?')) {
                 localStorage.removeItem('token');
@@ -790,7 +1042,7 @@
             }
         }
 
-        // Inicializar
+        // ✅ INICIAR
         init();
     </script>
 </body>
